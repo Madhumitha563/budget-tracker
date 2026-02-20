@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Budget Tracker - Manage Your Finances Wisely</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body class="bg-gradient-to-br from-blue-50 to-green-50 min-h-screen font-sans text-gray-800">
+
+    <!-- Header -->
+    <header class="bg-blue-600 text-white py-4 shadow-lg">
+        <div class="container mx-auto px-4">
+            <h1 class="text-3xl font-bold text-center">Budget Tracker</h1>
+            <p class="text-center text-blue-100">Track, Save, and Grow Your Wealth</p>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="container mx-auto px-4 py-6 max-w-6xl" id="main-container">
+        <!-- Auth Section -->
+        <div id="auth-container" class="hidden">
+            <div class="bg-white rounded-lg shadow-xl max-w-md mx-auto p-8">
+                <h2 class="text-2xl font-bold mb-6 text-center text-blue-600" id="auth-title">Login</h2>
+                <form id="auth-form" class="space-y-6">
+                    <input type="text" id="username" placeholder="Username" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" required>
+                    <input type="password" id="password" placeholder="Password" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" required>
+                    <button type="submit" id="auth-submit-btn" class="w-full bg-blue-600 text-white py-3 rounded-lg hover:bg-blue-700 transition">Login</button>
+                </form>
+                <div class="text-center mt-6">
+                    <button id="switch-auth-btn" class="text-blue-600 hover:underline">Switch to Register</button>
+                </div>
+                <div id="auth-error" class="text-red-500 mt-4 hidden"></div>
+            </div>
+        </div>
+
+        <!-- Dashboard Section -->
+        <div id="dashboard" class="hidden">
+            <!-- Top Stats -->
+            <div class="bg-white rounded-lg shadow-lg p-6 mb-6">
+                <h2 class="text-2xl font-bold mb-4 text-gray-800">Financial Overview</h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="text-center">
+                        <div class="bg-green-100 rounded-full p-4 mb-2">
+                            <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/d2a4eebc-3824-4536-8348-299fbc1dfc6b.png" alt="Dynamic illustration of cash flowing into a wallet, symbolizing income growth and positive financial inflow" class="mx-auto w-8 h-8">
+                        </div>
+                        <h3 class="text-lg font-semibold">Total Income</h3>
+                        <p class="text-2xl font-bold text-green-600" id="total-income">$0.00</p>
+                    </div>
+                    <div class="text-center">
+                        <div class="bg-red-100 rounded-full p-4 mb-2">
+                            <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/05f89dfd-f64d-43a5-b7cd-4c87652fde85.png" alt="Illustrative depiction of coins and bills exiting a purse, representing expense outflows and spending patterns"
+                                class="mx-auto w-8 h-8">
+                        </div>
+                        <h3 class="text-lg font-semibold">Total Expenses</h3>
+                        <p class="text-2xl font-bold text-red-600" id="total-expenses">$0.00</p>
+                    </div>
+                    <div class="text-center">
+                        <div class="bg-blue-100 rounded-full p-4 mb-2">
+                            <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/dee37924-eb33-45bd-871b-19b4cae37f35.png" alt="Scales balancing coins on one side and bills on the other, indicating financial equilibrium and remaining balance"
+                                class="mx-auto w-8 h-8">
+                        </div>
+                        <h3 class="text-lg font-semibold">Balance</h3>
+                        <p class="text-2xl font-bold text-blue-600" id="balance">$0.00</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts -->
+            <div class="bg-white rounded-lg shadow-lg p-6 mb-6">
+                <h2 class="text-2xl font-bold mb-4 text-gray-800">Visual Insights</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <h3 class="text-lg font-semibold mb-2">Income vs Expenses (Monthly)</h3>
+                        <canvas id="barChart"></canvas>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-semibold mb-2">Expenses by Category</h3>
+                        <canvas id="pieChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tips and Quotes -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                <div class="bg-white rounded-lg shadow-lg p-6">
+                    <h2 class="text-xl font-bold mb-4 text-gray-800">Money Saving Tip</h2>
+                    <p class="text-gray-600 italic" id="tip-text">Loading tip...</p>
+                    <button id="refresh-tip" class="mt-4 bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600 transition">New Tip</button>
+                </div>
+                <div class="bg-white rounded-lg shadow-lg p-6">
+                    <h2 class="text-xl font-bold mb-4 text-gray-800">Motivational Quote</h2>
+                    <p class="text-gray-600 italic" id="quote-text">Loading quote...</p>
+                    <button id="refresh-quote" class="mt-4 bg-purple-500 text-white px-4 py-2 rounded hover:bg-purple-600 transition">New Quote</button>
+                </div>
+            </div>
+
+            <!-- Mini Game -->
+            <div class="bg-white rounded-lg shadow-lg p-6 mb-6">
+                <h2 class="text-2xl font-bold mb-4 text-gray-800">Budgeting Quiz Challenge</h2>
+                <p class="mb-4 text-gray-600">Test your knowledge and earn points! Current points: <span id="points">0</span></p>
+                <div id="quiz-container">
+                    <p class="mb-2 text-lg" id="question"></p>
+                    <div class="space-y-2" id="options"></div>
+                </div>
+                <button id="start-quiz" class="mt-4 bg-orange-500 text-white px-4 py-2 rounded hover:bg-orange-600 transition">Start Quiz</button>
+            </div>
+
+            <!-- Insights -->
+            <div class="bg-white rounded-lg shadow-lg p-6 mb-6">
+                <h2 class="text-xl font-bold mb-4 text-gray-800">Budget Insights</h2>
+                <div class="space-y-4">
+                    <div>
+                        <h3 class="text-lg font-semibold">Top 3 Expense Categories</h3>
+                        <ul class="list-disc pl-6" id="top-categories"></ul>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-semibold">Spending Trends</h3>
+                        <p id="spending-trend">Analyzing your data...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Form for Adding/Editing Entries -->
+            <div class="bg-white rounded-lg shadow-lg p-6 mb-6">
+                <h2 class="text-xl font-bold mb-4 text-gray-800" id="form-title">Add New Entry</h2>
+                <form id="entry-form" class="space-y-4">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <select id="entry-type" class="p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                            <option value="income">Income</option>
+                            <option value="expense">Expense</option>
+                        </select>
+                        <select id="entry-category" class="p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                            <option value="Food">Food</option>
+                            <option value="Transport">Transport</option>
+                            <option value="Entertainment">Entertainment</option>
+                            <option value="Bills">Bills</option>
+                            <option value="Shopping">Shopping</option>
+                            <option value="Salary">Salary</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <input type="number" id="entry-amount" step="0.01" placeholder="Amount" class="p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" required>
+                        <input type="date" id="entry-date" class="p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" required>
+                    </div>
+                    <input type="text" id="entry-description" placeholder="Description (optional)" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                    <div class="flex space-x-4">
+                        <button type="submit" class="flex-1 bg-blue-600 text-white py-3 rounded-lg hover:bg-blue-700 transition" id="submit-entry">Add Entry</button>
+                        <button type="button" class="flex-1 bg-gray-500 text-white py-3 rounded-lg hover:bg-gray-600 transition hidden" id="cancel-edit">Cancel</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Entry List -->
+            <div class="bg-white rounded-lg shadow-lg p-6 mb-6">
+                <h2 class="text-xl font-bold mb-4 text-gray-800">Entry History</h2>
+                <table class="w-full table-auto border-collapse border border-gray-300" id="entry-table">
+                    <thead>
+                        <tr class="bg-gray-100">
+                            <th class="border border-gray-300 p-3">Date</th>
+                            <th class="border border-gray-300 p-3">Type</th>
+                            <th class="border border-gray-300 p-3">Category</th>
+                            <th class="border border-gray-300 p-3">Description</th>
+                            <th class="border border-gray-300 p-3">Amount</th>
+                            <th class="border border-gray-300 p-3">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="entry-tbody">
+                        <!-- Entries will be added here -->
+                    </tbody>
+                </table>
+                <p class="text-gray-500 mt-4" id="no-entries" style="display: block;">No entries yet. Add one above!</p>
+            </div>
+
+            <!-- Export -->
+            <div class="bg-white rounded-lg shadow-lg p-6 mb-6">
+                <h2 class="text-xl font-bold mb-4 text-gray-800">Export Reports</h2>
+                <button id="export-csv" class="bg-teal-500 text-white px-4 py-2 rounded hover:bg-teal-600 transition">Export as CSV</button>
+            </div>
+
+            <!-- Logout -->
+            <div class="text-center">
+                <button id="logout-btn" class="bg-red-500 text-white px-6 py-3 rounded hover:bg-red-600 transition">Logout</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-4 mt-6">
+        <div class="text-center">
+            <p>© 2023 Budget Tracker. Track Smarter, Spend Better.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Data structures and constants
+        const moneySavingTips = [
+            "Track your expenses daily to avoid overspending.",
+            "Set a monthly budget and stick to it.",
+            "Avoid impulse purchases by waiting 24 hours before buying.",
+            "Cook at home more often to save money.",
+            "Use cashback and discount offers wisely.",
+            "Automate your savings to build an emergency fund.",
+            "Review subscriptions and cancel unused ones.",
+            "Buy generic brands instead of premium ones.",
+            "Plan your shopping list to avoid unnecessary buys.",
+            "Use public transport or carpool to save on fuel."
+        ];
+
+        const motivationalQuotes = [
+            "An investment in knowledge pays the best interest. – Benjamin Franklin",
+            "Do not save what is left after spending, but spend what is left after saving. – Warren Buffett",
+            "Beware of little expenses; a small leak will sink a great ship. – Benjamin Franklin",
+            "The goal isn't more money. The goal is living life on your terms. – Chris Brogan",
+            "It's not your salary that makes you rich, it's your spending habits. – Charles A. Jaffe",
+            "Financial freedom is available to those who learn about it and work for it. – Robert Kiyosaki",
+            "Wealth consists not in having great possessions, but in having few wants. – Epictetus",
+            "The quickest way to double your money is to fold it over and put it back in your pocket. – Will Rogers",
+            "Money grows on the tree of persistence. – Japanese Proverb",
+            "Success is not just making money. Success is happiness. – Frank Sinatra"
+        ];
+
+        const quizQuestions = [{
+            question: "What is a budget?",
+            options: ["A type of food", "A plan for managing money", "A car model"],
+            answer: 1
+        }, {
+            question: "Which is NOT a good saving habit?",
+            options: ["Tracking expenses", "Spending all money immediately", "Setting financial goals"],
+            answer: 1
+        }, {
+            question: "What should you do first when creating a budget?",
+            options: ["Buy a new phone", "List all income and expenses", "Go shopping"],
+            answer: 1
+        }];
+
+        let currentUser = null;
+        let entries = [];
+        let editingEntry = null;
+        let currentPoints = 0;
+        let quizIndex = 0;
+        let barChart, pieChart;
+
+        // DOM elements
+        const authContainer = document.getElementById('auth-container');
+        const dashboardContainer = document.getElementById('dashboard');
+        const authForm = document.getElementById('auth-form');
+        const authTitle = document.getElementById('auth-title');
+        const authSubmitBtn = document.getElementById('auth-submit-btn');
+        const switchAuthBtn = document.getElementById('switch-auth-btn');
+        const authError = document.getElementById('auth-error');
+        const totalIncomeEl = document.getElementById('total-income');
+        const totalExpensesEl = document.getElementById('total-expenses');
+        const balanceEl = document.getElementById('balance');
+        const tipText = document.getElementById('tip-text');
+        const quoteText = document.getElementById('quote-text');
+        const pointsEl = document.getElementById('points');
+        const questionEl = document.getElementById('question');
+        const optionsContainer = document.getElementById('options');
+        const topCategoriesEl = document.getElementById('top-categories');
+        const spendingTrendEl = document.getElementById('spending-trend');
+        const entryForm = document.getElementById('entry-form');
+        const formTitle = document.getElementById('form-title');
+        const submitEntryBtn = document.getElementById('submit-entry');
+        const cancelEditBtn = document.getElementById('cancel-edit');
+        const entryTableBody = document.getElementById('entry-tbody');
+        const noEntriesEl = document.getElementById('no-entries');
+
+        // Utility functions
+        function hashPassword(password) {
+            return CryptoJS.SHA256(password).toString();
+        }
+
+        function saveToStorage(key, data) {
+            localStorage.setItem(key, JSON.stringify(data));
+        }
+
+        function getFromStorage(key) {
+            return JSON.parse(localStorage.getItem(key) || 'null');
+        }
+
+        // Initialize app
+        function init() {
+            currentUser = getFromStorage('currentUser');
+            if (currentUser) {
+                loadUserData();
+                showDashboard();
+            } else {
+                showAuth();
+            }
+            loadTipsAndQuotes();
+            setupNotifications();
+        }
+
+        // Auth functions
+        let isLogin = true;
+
+        function switchAuth() {
+            isLogin = !isLogin;
+            authTitle.textContent = isLogin ? 'Login' : 'Register';
+            authSubmitBtn.textContent = isLogin ? 'Login' : 'Register';
+            switchAuthBtn.textContent = isLogin ? 'Switch to Register' : 'Switch to Login';
+            authError.classList.add('hidden');
+        }
+
+        function handleAuth(e) {
+            e.preventDefault();
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value;
+
+            if (!username || !password) {
+                showError('Please fill all fields');
+                return;
+            }
+
+            const users = getFromStorage('users') || {};
+            const hashedPassword = hashPassword(password);
+
+            if (isLogin) {
+                if (users[username] === hashedPassword) {
+                    currentUser = username;
+                    saveToStorage('currentUser', currentUser);
+                    loadUserData();
+                    showDashboard();
+                } else {
+                    showError('Invalid credentials');
+                }
+            } else {
+                if (users[username]) {
+                    showError('Username already exists');
+                } else {
+                    users[username] = hashedPassword;
+                    saveToStorage('users', users);
+                    currentUser = username;
+                    saveToStorage('currentUser', currentUser);
+                    saveToStorage(`entries_${username}`, []);
+                    saveToStorage(`points_${username}`, 0);
+                    loadUserData();
+                    showDashboard();
+                }
+            }
+        }
+
+        function loadUserData() {
+            entries = getFromStorage(`entries_${currentUser}`) || [];
+            currentPoints = getFromStorage(`points_${currentUser}`) || 0;
+            updateDisplay();
+        }
+
+        function logout() {
+            currentUser = null;
+            localStorage.removeItem('currentUser');
+            showAuth();
+        }
+
+        // Entry management
+        function handleEntrySubmit(e) {
+            e.preventDefault();
+            const type = document.getElementById('entry-type').value;
+            const category = document.getElementById('entry-category').value;
+            const amount = parseFloat(document.getElementById('entry-amount').value);
+            const date = document.getElementById('entry-date').value;
+            const description = document.getElementById('entry-description').value;
+
+            if (!amount || !date) {
+                alert('Amount and date are required');
+                return;
+            }
+
+            const entry = {
+                id: editingEntry ? editingEntry.id : Date.now(),
+                type,
+                category,
+                amount: Math.abs(amount),
+                date,
+                description
+            };
+
+            if (editingEntry) {
+                const index = entries.findIndex(e => e.id === editingEntry.id);
+                if (index !== -1) entries[index] = entry;
+                editingEntry = null;
+            } else {
+                entries.push(entry);
+            }
+
+            saveToStorage(`entries_${currentUser}`, entries);
+            updateDisplay();
+            resetForm();
+        }
+
+        function editEntry(id) {
+            editingEntry = entries.find(e => e.id === id);
+            if (editingEntry) {
+                formTitle.textContent = 'Edit Entry';
+                submitEntryBtn.textContent = 'Update Entry';
+                cancelEditBtn.classList.remove('hidden');
+                document.getElementById('entry-type').value = editingEntry.type;
+                document.getElementById('entry-category').value = editingEntry.category;
+                document.getElementById('entry-amount').value = editingEntry.amount;
+                document.getElementById('entry-date').value = editingEntry.date;
+                document.getElementById('entry-description').value = editingEntry.description;
+            }
+        }
+
+        function deleteEntry(id) {
+            if (confirm('Are you sure you want to delete this entry?')) {
+                entries = entries.filter(e => e.id !== id);
+                saveToStorage(`entries_${currentUser}`, entries);
+                updateDisplay();
+            }
+        }
+
+        function cancelEdit() {
+            resetForm();
+        }
+
+        function resetForm() {
+            editingEntry = null;
+            formTitle.textContent = 'Add New Entry';
+            submitEntryBtn.textContent = 'Add Entry';
+            cancelEditBtn.classList.add('hidden');
+            entryForm.reset();
+        }
+
+        // UI updates
+        function updateDisplay() {
+            calculateTotals();
+            renderEntries();
+            updateInsights();
+            updatePoints();
+            initCharts();
+        }
+
+        function calculateTotals() {
+            const totalIncome = entries.filter(e => e.type === 'income').reduce((sum, e) => sum + e.amount, 0);
+            const totalExpenses = entries.filter(e => e.type === 'expense').reduce((sum, e) => sum + e.amount, 0);
+            const balance = totalIncome - totalExpenses;
+
+            totalIncomeEl.textContent = `${totalIncome.toFixed(2)}`;
+            totalIncomeEl.className = totalIncomeEl.className.replace(/text-\w+-600/, totalIncome >= 0 ? 'text-green-600' : 'text-red-600');
+            totalExpensesEl.textContent = `${totalExpenses.toFixed(2)}`;
+            balanceEl.textContent = `${balance.toFixed(2)}`;
+            balanceEl.className = balanceEl.className.replace(/text-\w+-600/, balance >= 0 ? 'text-blue-600' : 'text-red-600');
+        }
+
+        function renderEntries() {
+            entryTableBody.innerHTML = '';
+            noEntriesEl.style.display = entries.length === 0 ? 'block' : 'none';
+
+            entries.sort((a, b) => new Date(b.date) - new Date(a.date)).forEach(entry => {
+                const row = document.createElement('tr');
+                row.className = 'hover:bg-gray-50';
+                row.innerHTML = `
+                    <td class="border border-gray-300 p-3 text-center">${entry.date}</td>
+                    <td class="border border-gray-300 p-3 text-center font-semibold ${entry.type === 'income' ? 'text-green-600' : 'text-red-600'}">${entry.type}</td>
+                    <td class="border border-gray-300 p-3 text-center">${entry.category}</td>
+                    <td class="border border-gray-300 p-3">${entry.description}</td>
+                    <td class="border border-gray-300 p-3 text-right font-semibold ${entry.type === 'income' ? 'text-green-600' : 'text-red-600'}">$${entry.amount.toFixed(2)}</td>
+                    <td class="border border-gray-300 p-3 text-center">
+                        <button class="text-blue-600 hover:underline mr-2" onclick="editEntry(${entry.id})">Edit</button>
+                        <button class="text-red-600 hover:underline" onclick="deleteEntry(${entry.id})">Delete</button>
+                    </td>
+                `;
+                entryTableBody.appendChild(row);
+            });
+        }
+
+        // Charts
+        function initCharts() {
+            const ctxBar = document.getElementById('barChart').getContext('2d');
+            const ctxPie = document.getElementById('pieChart').getContext('2d');
+
+            // Destroy existing charts
+            if (barChart) barChart.destroy();
+            if (pieChart) pieChart.destroy();
+
+            const incomeByMonth = new Array(12).fill(0);
+            const expenseByMonth = new Array(12).fill(0);
+
+            entries.forEach(({
+                type,
+                amount,
+                date
+            }) => {
+                const month = new Date(date).getMonth();
+                if (type === 'income') {
+                    incomeByMonth[month] += amount;
+                } else {
+                    expenseByMonth[month] += amount;
+                }
+            });
+
+            barChart = new Chart(ctxBar, {
+                type: 'bar',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                    datasets: [{
+                        label: 'Income',
+                        data: incomeByMonth,
+                        backgroundColor: 'rgba(34, 197, 94, 0.6)',
+                    }, {
+                        label: 'Expenses',
+                        data: expenseByMonth,
+                        backgroundColor: 'rgba(239, 68, 68, 0.6)',
+                    }, ],
+                },
+            });
+
+            const categoryTotals = {};
+            entries.filter(e => e.type === 'expense').forEach(({
+                category,
+                amount
+            }) => {
+                categoryTotals[category] = (categoryTotals[category] || 0) + amount;
+            });
+
+            pieChart = new Chart(ctxPie, {
+                type: 'pie',
+                data: {
+                    labels: Object.keys(categoryTotals),
+                    datasets: [{
+                        data: Object.values(categoryTotals),
+                        backgroundColor: ['#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF', '#FF9F40'],
+                    }, ],
+                },
+            });
+        }
+
+        // Tips and Quotes
+        function loadTipsAndQuotes() {
+            tipText.textContent = moneySavingTips[Math.floor(Math.random() * moneySavingTips.length)];
+            quoteText.textContent = motivationalQuotes[Math.floor(Math.random() * motivationalQuotes.length)];
+        }
+
+        // Mini Game
+        function startQuiz() {
+            quizIndex = 0;
+            currentPoints = getFromStorage(`points_${currentUser}`) || 0;
+            nextQuestion();
+        }
+
+        function nextQuestion() {
+            if (quizIndex >= quizQuestions.length) {
+                alert('Quiz complete! Points added.');
+                saveToStorage(`points_${currentUser}`, currentPoints);
+                updatePoints();
+                return;
+            }
+
+            const q = quizQuestions[quizIndex];
+            questionEl.textContent = q.question;
+            optionsContainer.innerHTML = '';
+            q.options.forEach((option, index) => {
+                const button = document.createElement('button');
+                button.textContent = option;
+                button.className = 'block w-full p-2 border border-gray-300 rounded mb-2 hover:bg-gray-100';
+                button.onclick = () => {
+                    if (index === q.answer) {
+                        currentPoints += 10;
+                        alert('Correct!');
+                    } else {
+                        alert('Incorrect.');
+                    }
+                    quizIndex++;
+                    nextQuestion();
+                };
+                optionsContainer.appendChild(button);
+            });
+        }
+
+        function updatePoints() {
+            pointsEl.textContent = currentPoints;
+        }
+
+        // Insights
+        function updateInsights() {
+            const categoryTotals = {};
+            entries.filter(e => e.type === 'expense').forEach(({
+                category,
+                amount
+            }) => {
+                categoryTotals[category] = (categoryTotals[category] || 0) + amount;
+            });
+
+            const topCategories = Object.entries(categoryTotals)
+                .sort(([, a], [, b]) => b - a)
+                .slice(0, 3);
+            topCategoriesEl.innerHTML = '';
+            if (topCategories.length === 0) {
+                topCategoriesEl.innerHTML = '<li>No expenses yet.</li>';
+            } else {
+                topCategories.forEach(([cat, amt]) => {
+                    const li = document.createElement('li');
+                    li.textContent = `${cat}: $${amt.toFixed(2)}`;
+                    topCategoriesEl.appendChild(li);
+                });
+            }
+
+            const currentMonthExpenses = entries
+                .filter(e => e.type === 'expense' && new Date(e.date).getMonth() === new Date().getMonth())
+                .reduce((sum, e) => sum + e.amount, 0);
+            const previousMonths = [];
+            for (let i = 1; i <= 3; i++) {
+                const monthExpenses = entries
+                    .filter(e => e.type === 'expense' && new Date(e.date).getMonth() === new Date().getMonth() - i)
+                    .reduce((sum, e) => sum + e.amount, 0);
+                previousMonths.push(monthExpenses);
+            }
+            const avgPrevious = previousMonths.reduce((sum, amt) => sum + amt, 0) / previousMonths.length;
+            if (avgPrevious === 0) {
+                spendingTrendEl.textContent = 'Not enough data for trends.';
+            } else if (currentMonthExpenses > avgPrevious) {
+                spendingTrendEl.textContent = `You've spent ${(currentMonthExpenses / avgPrevious).toFixed(2)}x more this month compared to average.`;
+            } else {
+                spendingTrendEl.textContent = 'Your spending is on track!';
+            }
+        }
+
+        // Notifications
+        function setupNotifications() {
+            setInterval(() => {
+                if (currentUser && entries.length > 0) {
+                    const lastEntry = entries[entries.length - 1];
+                    const daysSince = (new Date() - new Date(lastEntry.date)) / (1000 * 60 * 60 * 24);
+                    if (daysSince > 1) {
+                        alert('Reminder: It\'s been a while since you added an expense. Keep tracking!');
+                    }
+                }
+            }, 60000); // Every minute for demo
+        }
+
+        // Show functions
+        function showAuth() {
+            authContainer.classList.remove('hidden');
+            dashboardContainer.classList.add('hidden');
+            authForm.reset();
+            showError('');
+        }
+
+        function showDashboard() {
+            authContainer.classList.add('hidden');
+            dashboardContainer.classList.remove('hidden');
+            updateDisplay();
+        }
+
+        function showError(message) {
+            authError.textContent = message;
+            authError.classList.toggle('hidden', !message);
+        }
+
+        // Event listeners
+        switchAuthBtn.addEventListener('click', switchAuth);
+        authForm.addEventListener('submit', handleAuth);
+        document.getElementById('logout-btn').addEventListener('click', logout);
+        entryForm.addEventListener('submit', handleEntrySubmit);
+        cancelEditBtn.addEventListener('click', cancelEdit);
+        document.getElementById('refresh-tip').addEventListener('click', () => {
+            tipText.textContent = moneySavingTips[Math.floor(Math.random() * moneySavingTips.length)];
+        });
+        document.getElementById('refresh-quote').addEventListener('click', () => {
+            quoteText.textContent = motivationalQuotes[Math.floor(Math.random() * motivationalQuotes.length)];
+        });
+        document.getElementById('start-quiz').addEventListener('click', startQuiz);
+        document.getElementById('export-csv').addEventListener('click', () => {
+            const csvContent = 'data:text/csv;charset=utf-8,' +
+                'Date,Type,Category,Amount,Description\n' +
+                entries.map(e => `${e.date},${e.type},${e.category},${e.amount},"${e.description}"`).join('\n');
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement('a');
+            link.setAttribute('href', encodedUri);
+            link.setAttribute('download', 'budget-report.csv');
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        });
+
+        // Global functions for onclick
+        window.editEntry = editEntry;
+        window.deleteEntry = deleteEntry;
+
+        // Initialize
+        init();
+    </script>
+</body>
+
+</html>
+</content>
+</create_file>
